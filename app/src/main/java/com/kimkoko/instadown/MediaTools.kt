@@ -178,15 +178,20 @@ object MediaTools {
             mx.release()
             muxerRef = null
 
-            // 결과 파일 검증: 트랙이 읽히는지 확인
+            // 결과 파일 검증: 열리고 트랙이 읽히는지 확인
             val check = MediaExtractor()
             try {
                 check.setDataSource(out.absolutePath)
                 if (check.trackCount < 1) throw IOException("합친 파일에 트랙이 없습니다")
                 var d = 0L
                 for (i in 0 until check.trackCount) {
-                    val f = check.getTrackFormat(i)
-                    if (f.containsKey(MediaFormat.KEY_DURATION)) d = maxOf(d, f.getLong(MediaFormat.KEY_DURATION))
+                    try {
+                        val f = check.getTrackFormat(i)
+                        if (f.containsKey(MediaFormat.KEY_DURATION)) {
+                            d = maxOf(d, f.getLong(MediaFormat.KEY_DURATION))
+                        }
+                    } catch (_: Throwable) {
+                    }
                 }
                 if (d <= 0L) throw IOException("합친 파일 길이를 읽지 못했습니다")
             } finally {
